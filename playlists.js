@@ -7,11 +7,11 @@ const PLAYLISTS = [
     badge: "מעל 2500 עוקבים",
   },
   {
-    name: "Quiet",
-    url: "https://open.spotify.com/playlist/2pItlRIEcNpVrdrNPvTJiU",
-    image: "Media/playlists/quiet.webp",
-    description: "תנו לי קצת שקט 🎧",
-    badge: "מעל 3000 עוקבים",
+    name: "Indie",
+    url: "https://open.spotify.com/playlist/0qYgjCnqOmG1WyJ3nZf841",
+    image: "Media/playlists/Indie.webp",
+    description: "פולק/אקוסטי ישראלי לדרך",
+    badge: "פלייליסט חדש",
   },
   {
     name: "Blues",
@@ -21,13 +21,6 @@ const PLAYLISTS = [
     badge: "מעל 1000 עוקבים",
   },
   {
-    name: "Indie",
-    url: "https://open.spotify.com/playlist/0qYgjCnqOmG1WyJ3nZf841",
-    image: "Media/playlists/Indie.webp",
-    description: "פולק/אינדי ישראלי",
-    badge: "פלייליסט חדש",
-  },
-  {
     name: "Rock",
     url: "https://open.spotify.com/playlist/36YoT388ljvJSssrC0LUMK",
     image: "Media/playlists/rock.webp",
@@ -35,11 +28,11 @@ const PLAYLISTS = [
     badge: "מעל 1000 עוקבים",
   },
   {
-    name: "Funky",
-    url: "https://open.spotify.com/playlist/79qphBQwrMcGO0j91QioBb",
-    image: "Media/playlists/groove.webp",
-    description: "פאנקי/גרוב שמח ומקפיץ",
-    badge: "מעל 500 עוקבים",
+    name: "Quiet",
+    url: "https://open.spotify.com/playlist/2pItlRIEcNpVrdrNPvTJiU",
+    image: "Media/playlists/quiet.webp",
+    description: "תנו לי קצת שקט 🎧",
+    badge: "מעל 3000 עוקבים",
   },
   {
     name: "Radio - Heb",
@@ -57,11 +50,18 @@ const PLAYLISTS = [
     badge: "פלייליסט חדש",
   },
   {
-    name: "Words",
-    url: "https://open.spotify.com/playlist/4tf2K4dTwv7fHRttgGhjgq",
-    image: "Media/playlists/Words.webp",
-    description: "המילים עושות את השיר",
+    name: "Funky",
+    url: "https://open.spotify.com/playlist/79qphBQwrMcGO0j91QioBb",
+    image: "Media/playlists/groove.webp",
+    description: "פאנקי/גרוב שמח ומקפיץ",
+    badge: "מעל 500 עוקבים",
   },
+  // {
+  //   name: "Words",
+  //   url: "https://open.spotify.com/playlist/4tf2K4dTwv7fHRttgGhjgq",
+  //   image: "Media/playlists/Words.webp",
+  //   description: "המילים עושות את השיר",
+  // },
 ];
 
 const toId = (url) =>
