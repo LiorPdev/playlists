@@ -134,6 +134,9 @@ function cardTemplate({ name, url, thumbnail, description, badge }) {
     }
         ${badge ? `<span class="badge">${badge}</span>` : ""}
         <span class="btn">האזנה בספוטיפיי</span>
+        <div class="thumb-loader" aria-hidden="true">
+          <span class="spinner"></span>
+        </div>
       </div>
     </article>
   `;
@@ -163,9 +166,30 @@ async function fetchThumb(url) {
   ).join("");
   document.getElementById("list").innerHTML = html;
 
+  let loadingTimer = null;
+
+  function clearLoading() {
+    if (loadingTimer) {
+      clearTimeout(loadingTimer);
+      loadingTimer = null;
+    }
+    document.querySelectorAll(".card.is-loading").forEach((el) => {
+      el.classList.remove("is-loading");
+    });
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) clearLoading();
+  });
+
+  window.addEventListener("pageshow", clearLoading);
+
   document.querySelectorAll("[data-open-app]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
+      clearLoading();
+      btn.classList.add("is-loading");
+      loadingTimer = setTimeout(clearLoading, 3500);
       openInApp(btn.getAttribute("data-open-app"));
     });
   });
