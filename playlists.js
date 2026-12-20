@@ -4,57 +4,56 @@ const PLAYLISTS = [
     url: "https://open.spotify.com/playlist/6VOJdiNq1lGprqQLfOm7pl",
     image: "Media/playlists/drive.webp",
     description: "לנסיעה, לעבודה, לכל מצב רוח",
-    badge: "מעל 2500 עוקבים",
-  },
-  {
-    name: "Indie",
-    url: "https://open.spotify.com/playlist/0qYgjCnqOmG1WyJ3nZf841",
-    image: "Media/playlists/Indie.webp",
-    description: "פולק/אקוסטי ישראלי לדרך",
-    badge: "פלייליסט חדש",
-  },
-  {
-    name: "Blues",
-    url: "https://open.spotify.com/playlist/65wTGctt19zF9RWcopD5uq",
-    image: "Media/playlists/blues.webp",
-    description: "בלוז ישראלי לנשמה",
-    badge: "מעל 1000 עוקבים",
-  },
-  {
-    name: "Rock",
-    url: "https://open.spotify.com/playlist/36YoT388ljvJSssrC0LUMK",
-    image: "Media/playlists/rock.webp",
-    description: "לאוהבי רוק ישראלי קצבי",
-    badge: "מעל 1000 עוקבים",
+    badge: "2561 עוקבים",
   },
   {
     name: "Quiet",
     url: "https://open.spotify.com/playlist/2pItlRIEcNpVrdrNPvTJiU",
     image: "Media/playlists/quiet.webp",
     description: "תנו לי קצת שקט 🎧",
-    badge: "מעל 3000 עוקבים",
+    badge: "3207 עוקבים",
+  },
+  {
+    name: "Indie",
+    url: "https://open.spotify.com/playlist/0qYgjCnqOmG1WyJ3nZf841",
+    image: "Media/playlists/Indie.webp",
+    description: "פולק/אקוסטי ישראלי לדרך",
+    badge: "114 עוקבים - חדש",
+  },
+  {
+    name: "Rock",
+    url: "https://open.spotify.com/playlist/36YoT388ljvJSssrC0LUMK",
+    image: "Media/playlists/rock.webp",
+    description: "לאוהבי רוק ישראלי קצבי",
+    badge: "1170 עוקבים",
+  },
+  {
+    name: "Blues",
+    url: "https://open.spotify.com/playlist/65wTGctt19zF9RWcopD5uq",
+    image: "Media/playlists/blues.webp",
+    description: "בלוז ישראלי לנשמה",
+    badge: "1048 עוקבים",
   },
   {
     name: "Radio - Heb",
     url: "https://open.spotify.com/playlist/5T7r6CHJZd5ifrkjbhKHJR",
     image: "Media/playlists/Radio IL Playlist.webp",
     description: "מה שמושמע עכשיו ברדיו | ישראלי",
-    badge: "פלייליסט חדש",
+    badge: "מתעדכן יומית",
   },
   {
     name: "Radio - Heb/Eng",
     url: "https://open.spotify.com/playlist/7EMf0tuEIQHBPj3ol56LyV",
     image: "Media/playlists/Radio All Playlist.webp",
     description: "מה שמושמע עכשיו ברדיו | ישראלי/לועזי",
-    badge: "פלייליסט חדש",
-    badge: "פלייליסט חדש",
+    badge: "מתעדכן יומית",
   },
   {
     name: "Funky",
     url: "https://open.spotify.com/playlist/79qphBQwrMcGO0j91QioBb",
     image: "Media/playlists/groove.webp",
     description: "פאנקי/גרוב שמח ומקפיץ",
-    badge: "מעל 500 עוקבים",
+    badge: "543 עוקבים",
   },
   // {
   //   name: "Words",
@@ -134,9 +133,6 @@ function cardTemplate({ name, url, thumbnail, description, badge }) {
     }
         ${badge ? `<span class="badge">${badge}</span>` : ""}
         <span class="btn">האזנה בספוטיפיי</span>
-        <div class="thumb-loader" aria-hidden="true">
-          <span class="spinner"></span>
-        </div>
       </div>
     </article>
   `;
@@ -166,16 +162,32 @@ async function fetchThumb(url) {
   ).join("");
   document.getElementById("list").innerHTML = html;
 
+  const pageLoader = document.getElementById("pageLoader");
+  const spinnerWrap = document.getElementById("spinnerWrap");
   let loadingTimer = null;
+
+  function showLoading(card) {
+    clearLoading();
+    const thumb = card.querySelector(".thumb") || card;
+    const rect = thumb.getBoundingClientRect();
+    if (spinnerWrap) {
+      spinnerWrap.style.left = `${rect.left + rect.width / 2}px`;
+      spinnerWrap.style.top = `${rect.top + rect.height / 2}px`;
+    }
+    if (pageLoader) {
+      pageLoader.classList.add("is-visible");
+    }
+    loadingTimer = setTimeout(clearLoading, 3500);
+  }
 
   function clearLoading() {
     if (loadingTimer) {
       clearTimeout(loadingTimer);
       loadingTimer = null;
     }
-    document.querySelectorAll(".card.is-loading").forEach((el) => {
-      el.classList.remove("is-loading");
-    });
+    if (pageLoader) {
+      pageLoader.classList.remove("is-visible");
+    }
   }
 
   document.addEventListener("visibilitychange", () => {
@@ -187,9 +199,7 @@ async function fetchThumb(url) {
   document.querySelectorAll("[data-open-app]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
-      clearLoading();
-      btn.classList.add("is-loading");
-      loadingTimer = setTimeout(clearLoading, 3500);
+      showLoading(btn);
       openInApp(btn.getAttribute("data-open-app"));
     });
   });
