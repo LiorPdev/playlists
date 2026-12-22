@@ -87,33 +87,10 @@ function openInApp(playlistUrl, e) {
       return;
     }
 
-    // iOS בתוך דפדפן פנימי (פייסבוק/אינסטגרם): Universal Links נלכדים בדפדפן הפנימי,
-    // לכן משתמשים ב-URL Scheme התקני spotify://playlist/... עם fallback רק אם לא עברנו לאפליקציה
+    // iOS בתוך דפדפן פנימי (פייסבוק/אינסטגרם):
+    // פתיחה ישירה ב-spotify:// בלי fallback אוטומטי על טיימר,
+    // כדי שהעמוד מאחור לא יעבור ל-open.spotify.com בזמן שפופאפ "Leave Facebook?" פתוח
     if (e) e.preventDefault();
-
-    let didLeave = false;
-    const markLeft = () => {
-      didLeave = true;
-      clearTimeout(fallbackTimer);
-    };
-
-    const onVisibility = () => {
-      if (document.hidden) markLeft();
-    };
-
-    window.addEventListener("pagehide", markLeft, { once: true });
-    window.addEventListener("blur", markLeft, { once: true });
-    document.addEventListener("visibilitychange", onVisibility);
-
-    const fallbackTimer = setTimeout(() => {
-      window.removeEventListener("pagehide", markLeft);
-      window.removeEventListener("blur", markLeft);
-      document.removeEventListener("visibilitychange", onVisibility);
-      if (!didLeave && !document.hidden) {
-        location.href = web;
-      }
-    }, 2500);
-
     location.href = iosScheme;
     return;
   }
