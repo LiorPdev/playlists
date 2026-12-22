@@ -66,28 +66,59 @@ const PLAYLISTS = [
 const toId = (url) =>
   (url.match(/playlist\/([a-zA-Z0-9]+)/) || [, ""])[1];
 
-function openInApp(playlistUrl) {
+function openInApp(playlistUrl, e) {
   if (typeof fbq === 'function') {  // פייסבוק פיקסל
     fbq('track', 'Contact', { content_name: playlistUrl });
   }
 
   const id = toId(playlistUrl);
   const web = playlistUrl;
-  const uri = `spotify:playlist:${id}`;
+  const iosScheme = `spotify://playlist/${id}`;
+  const desktopUri = `spotify:playlist:${id}`;
   const ua = navigator.userAgent || "";
   const isIOS = /iPhone|iPad|iPod/i.test(ua);
   const isAndroid = /Android/i.test(ua);
+  const isInApp = /FBAN|FBAV|Instagram|Line|TikTok|BytedanceWebview|Musical_ly/i.test(ua);
 
   if (isIOS) {
-    // iOS: נסה לפתוח את האפליקציה דרך spotify: URI
-    // אם האפליקציה לא מותקנת, fallback ל-HTTPS אחרי 1.2 שניות
-    const t = Date.now();
-    location.href = uri;
-    setTimeout(() => {
-      if (Date.now() - t < 1500) location.href = web;
-    }, 1200);
+    if (!isInApp) {
+      // iOS Safari / דפדפן רגיל: נותנים ל-Universal Link (<a href="https://open.spotify.com/...">)
+      // לעבוד בצורה טבעית בלי preventDefault — פותח ישירות את אפליקציית ספוטיפיי ללא פופאפ
+      return;
+    }
+
+    // iOS בתוך דפדפן פנימי (פייסבוק/אינסטגרם): Universal Links נלכדים בדפדפן הפנימי,
+    // לכן משתמשים ב-URL Scheme התקני spotify://playlist/... עם fallback רק אם לא עברנו לאפליקציה
+    if (e) e.preventDefault();
+
+    let didLeave = false;
+    const markLeft = () => {
+      didLeave = true;
+      clearTimeout(fallbackTimer);
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) markLeft();
+    };
+
+    window.addEventListener("pagehide", markLeft, { once: true });
+    window.addEventListener("blur", markLeft, { once: true });
+    document.addEventListener("visibilitychange", onVisibility);
+
+    const fallbackTimer = setTimeout(() => {
+      window.removeEventListener("pagehide", markLeft);
+      window.removeEventListener("blur", markLeft);
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (!didLeave && !document.hidden) {
+        location.href = web;
+      }
+    }, 2500);
+
+    location.href = iosScheme;
     return;
   }
+
+  if (e) e.preventDefault();
 
   if (isAndroid) {
     // אנדרואיד: שימוש ב-Android Intent של כרום לפתיחת אפליקציית ספוטיפיי ישירות,
@@ -109,7 +140,7 @@ function openInApp(playlistUrl) {
   }, { once: true });
 
   const t = Date.now();
-  location.href = uri;
+  location.href = desktopUri;
 
   setTimeout(() => {
     window.removeEventListener("blur", onBlur);
@@ -124,7 +155,7 @@ function cardTemplate({ name, url, thumbnail, description, badge }) {
   const id = toId(url);
   const img = thumbnail || "";
   return `
-    <article class="card" data-id="${id}" data-open-app="${url}">
+    <a class="card" href="${url}" data-id="${id}" data-open-app="${url}">
       ${description ? `<div class="description">${description}</div>` : ""}
       <div class="thumb">
         ${img
@@ -134,7 +165,7 @@ function cardTemplate({ name, url, thumbnail, description, badge }) {
         ${badge ? `<span class="badge">${badge}</span>` : ""}
         <span class="btn">האזנה בספוטיפיי</span>
       </div>
-    </article>
+    </a>
   `;
 }
 
@@ -198,9 +229,8 @@ async function fetchThumb(url) {
 
   document.querySelectorAll("[data-open-app]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
-      e.preventDefault();
       showLoading(btn);
-      openInApp(btn.getAttribute("data-open-app"));
+      openInApp(btn.getAttribute("data-open-app"), e);
     });
   });
 })();
