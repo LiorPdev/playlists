@@ -4,14 +4,14 @@ const PLAYLISTS = [
     url: "https://open.spotify.com/playlist/6VOJdiNq1lGprqQLfOm7pl",
     image: "Media/playlists/drive.webp",
     description: "לנסיעה, לעבודה, לכל מצב רוח",
-    badge: "2561 עוקבים",
+    badge: "2563 עוקבים",
   },
   {
     name: "Quiet",
     url: "https://open.spotify.com/playlist/2pItlRIEcNpVrdrNPvTJiU",
     image: "Media/playlists/quiet.webp",
     description: "תנו לי קצת שקט 🎧",
-    badge: "3207 עוקבים",
+    badge: "3208 עוקבים",
   },
   {
     name: "Indie",
@@ -38,15 +38,15 @@ const PLAYLISTS = [
     name: "Radio - Heb",
     url: "https://open.spotify.com/playlist/5T7r6CHJZd5ifrkjbhKHJR",
     image: "Media/playlists/Radio IL Playlist.webp",
-    description: "מה שמושמע עכשיו ברדיו | ישראלי",
-    badge: "מתעדכן יומית",
+    description: "מה שמושמע עכשיו ברדיו | רק ישראלי",
+    badge: "171 עוקבים - חדש",
   },
   {
     name: "Radio - Heb/Eng",
     url: "https://open.spotify.com/playlist/7EMf0tuEIQHBPj3ol56LyV",
     image: "Media/playlists/Radio All Playlist.webp",
-    description: "מה שמושמע עכשיו ברדיו | ישראלי/לועזי",
-    badge: "מתעדכן יומית",
+    description: "ברדיו | ישראלי ולועזי",
+    badge: "182 עוקבים - חדש",
   },
   {
     name: "Funky",
@@ -139,7 +139,7 @@ function cardTemplate({ name, url, thumbnail, description, badge }) {
       ? `<img class="img" alt="${name}" src="${img}" loading="lazy" width="512" height="512">`
       : `<div class="skeleton" aria-hidden="true"></div>`
     }
-        ${badge ? `<span class="badge">${badge}</span>` : ""}
+        ${badge ? `<span class="badge"><svg class="badge-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>${badge}</span>` : ""}
         <span class="btn">האזנה בספוטיפיי</span>
       </div>
     </a>
