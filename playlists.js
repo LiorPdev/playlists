@@ -1,65 +1,75 @@
 const PLAYLISTS = [
   {
+    slug: "drive",
     name: "Drive",
     url: "https://open.spotify.com/playlist/6VOJdiNq1lGprqQLfOm7pl",
     image: "Media/playlists/drive.webp",
     description: "לנסיעה, לעבודה, לכל מצב רוח",
-    badge: "2563 עוקבים",
+    badge: "2570 עוקבים",
   },
   {
+    slug: "quiet",
     name: "Quiet",
     url: "https://open.spotify.com/playlist/2pItlRIEcNpVrdrNPvTJiU",
     image: "Media/playlists/quiet.webp",
     description: "תנו לי קצת שקט 🎧",
-    badge: "3208 עוקבים",
+    badge: "3210 עוקבים",
   },
   {
-    name: "Indie",
+    slug: "folk",
+    name: "Folk",
     url: "https://open.spotify.com/playlist/0qYgjCnqOmG1WyJ3nZf841",
     image: "Media/playlists/Indie.webp",
     description: "פולק/אקוסטי ישראלי לדרך",
-    badge: "114 עוקבים - חדש",
+    badge: "116 עוקבים - חדש",
   },
   {
+    slug: "rock",
     name: "Rock",
     url: "https://open.spotify.com/playlist/36YoT388ljvJSssrC0LUMK",
     image: "Media/playlists/rock.webp",
     description: "לאוהבי רוק ישראלי קצבי",
-    badge: "1170 עוקבים",
+    badge: "1174 עוקבים",
   },
   {
+    slug: "blues",
     name: "Blues",
     url: "https://open.spotify.com/playlist/65wTGctt19zF9RWcopD5uq",
     image: "Media/playlists/blues.webp",
     description: "בלוז ישראלי לנשמה",
-    badge: "1048 עוקבים",
+    badge: "1050 עוקבים",
   },
   {
-    name: "Radio - Heb",
+    slug: "radio-il",
+    name: "Radio-IL",
     url: "https://open.spotify.com/playlist/5T7r6CHJZd5ifrkjbhKHJR",
     image: "Media/playlists/Radio IL Playlist.webp",
     description: "מה שמושמע עכשיו ברדיו | רק ישראלי",
-    badge: "171 עוקבים - חדש",
+    badge: "173 עוקבים - חדש",
   },
   {
-    name: "Radio - Heb/Eng",
+    slug: "radio",
+    name: "Radio",
     url: "https://open.spotify.com/playlist/7EMf0tuEIQHBPj3ol56LyV",
     image: "Media/playlists/Radio All Playlist.webp",
     description: "ברדיו | ישראלי ולועזי",
-    badge: "182 עוקבים - חדש",
+    badge: "184 עוקבים - חדש",
   },
   {
-    name: "Funky",
+    slug: "groove",
+    name: "Groove",
     url: "https://open.spotify.com/playlist/79qphBQwrMcGO0j91QioBb",
     image: "Media/playlists/groove.webp",
     description: "פאנקי/גרוב שמח ומקפיץ",
-    badge: "543 עוקבים",
+    badge: "544 עוקבים",
   },
   // {
+  //   slug: "words",
   //   name: "Words",
   //   url: "https://open.spotify.com/playlist/4tf2K4dTwv7fHRttgGhjgq",
   //   image: "Media/playlists/Words.webp",
   //   description: "המילים עושות את השיר",
+  //  badge: "271 עוקבים",
   // },
 ];
 
@@ -159,13 +169,33 @@ async function fetchThumb(url) {
   }
 }
 
+function getOrderedPlaylists() {
+  const plParam = (new URLSearchParams(window.location.search).get("pl") || "")
+    .trim()
+    .toLowerCase();
+
+  if (!plParam) return PLAYLISTS;
+
+  const idx = PLAYLISTS.findIndex((p) => {
+    const slug = (p.slug || "").toLowerCase();
+    const name = (p.name || "").toLowerCase();
+    const spotifyId = toId(p.url).toLowerCase();
+    return slug === plParam || name === plParam || spotifyId === plParam;
+  });
+
+  if (idx <= 0) return PLAYLISTS;
+
+  return [PLAYLISTS[idx], ...PLAYLISTS.slice(0, idx), ...PLAYLISTS.slice(idx + 1)];
+}
+
 (async function render() {
+  const orderedPlaylists = getOrderedPlaylists();
   const thumbs = await Promise.all(
-    PLAYLISTS.map(async (p) =>
+    orderedPlaylists.map(async (p) =>
       p.image ? p.image : await fetchThumb(p.url)
     )
   );
-  const html = PLAYLISTS.map((p, i) =>
+  const html = orderedPlaylists.map((p, i) =>
     cardTemplate({ ...p, thumbnail: thumbs[i] })
   ).join("");
   document.getElementById("list").innerHTML = html;
