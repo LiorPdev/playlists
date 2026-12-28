@@ -40,7 +40,7 @@ const PLAYLISTS = [
     name: "Radio-IL",
     url: "https://open.spotify.com/playlist/5T7r6CHJZd5ifrkjbhKHJR",
     image: "Media/playlists/Radio IL Playlist.webp",
-    description: "מה שמושמע עכשיו ברדיו | רק ישראלי",
+    description: "כל השירים בעברית מהרדיו",
     isNew: true,
   },
   {
@@ -48,7 +48,7 @@ const PLAYLISTS = [
     name: "Radio",
     url: "https://open.spotify.com/playlist/7EMf0tuEIQHBPj3ol56LyV",
     image: "Media/playlists/Radio All Playlist.webp",
-    description: "ברדיו | ישראלי ולועזי",
+    description: "כל מה שמושמע ברדיו עברי ולועזי",
     isNew: true,
   },
   {
